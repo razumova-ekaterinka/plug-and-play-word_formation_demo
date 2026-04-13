@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Formation Trainer — Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--purple:#8B5CF6;--purple-light:#A78BFA;--purple-dark:#7C3AED;
+--pink:#EC4899;--pink-light:#F472B6;
+--amber:#F59E0B;--amber-light:#FBBF24;
+--green:#10B981;--green-light:#34D399;
+--red:#EF4444;--red-light:#FCA5A5;
+--blue:#3B82F6;
+--bg:#F0EBFF;--card:rgba(255,255,255,0.88);--card-solid:#FFFFFF;
+--text:#1E1B4B;--text-mid:#4C1D95;--text-light:#8B5CF6;
+--shadow:0 8px 32px rgba(139,92,246,0.15);
+--shadow-lg:0 16px 48px rgba(139,92,246,0.2);
+--radius:24px;--radius-sm:16px;--radius-xs:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;width:100%;overflow:hidden}
+body{font-family:'Nunito',sans-serif;color:var(--text);position:relative}
+
+.bg-wrap{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;overflow:hidden;
+background:linear-gradient(135deg,#EDE9FE 0%,#FCE7F3 30%,#DBEAFE 60%,#D1FAE5 100%)}
+.bg-wrap::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+background:radial-gradient(ellipse at 30% 20%,rgba(139,92,246,0.12) 0%,transparent 50%),
+radial-gradient(ellipse at 70% 60%,rgba(236,72,153,0.1) 0%,transparent 50%),
+radial-gradient(ellipse at 50% 80%,rgba(245,158,11,0.08) 0%,transparent 50%);
+animation:bgRotate 30s linear infinite}
+@keyframes bgRotate{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+.bg-shapes{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.bg-shape{position:absolute;border-radius:50%;opacity:0.08;animation:float 20s ease-in-out infinite}
+.bg-shape:nth-child(1){width:300px;height:300px;background:var(--purple);top:10%;left:5%;animation-delay:0s}
+.bg-shape:nth-child(2){width:200px;height:200px;background:var(--pink);top:60%;right:10%;animation-delay:-5s}
+.bg-shape:nth-child(3){width:250px;height:250px;background:var(--amber);bottom:10%;left:40%;animation-delay:-10s}
+.bg-shape:nth-child(4){width:180px;height:180px;background:var(--green);top:30%;right:30%;animation-delay:-15s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(30px,-40px) scale(1.1)}50%{transform:translate(-20px,30px) scale(0.9)}75%{transform:translate(40px,20px) scale(1.05)}}
+
+.container{max-width:1100px;width:100%;height:100vh;margin:0 auto;padding:16px;display:flex;flex-direction:column;position:relative;z-index:1;gap:10px}
+
+.header{text-align:center;padding:8px 16px 4px;flex-shrink:0}
+.header h1{font-size:clamp(1.8rem,5vw,3rem);font-weight:900;
+background:linear-gradient(135deg,var(--purple),var(--pink),var(--amber));
+background-size:200% 200%;animation:gradShift 4s ease infinite;
+-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+line-height:1.1;letter-spacing:-1px}
+@keyframes gradShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.header .sub{font-size:0.9rem;color:var(--text-mid);font-weight:600;margin-top:4px;opacity:0.7}
+.header .demo-badge{display:inline-block;margin-top:6px;padding:4px 14px;background:linear-gradient(135deg,var(--amber),var(--pink));
+color:#fff;border-radius:50px;font-size:0.75rem;font-weight:800;letter-spacing:0.5px}
+
+.mascot-bar{display:flex;align-items:center;gap:12px;padding:12px 20px;
+background:var(--card);border:1px solid rgba(139,92,246,0.1);border-radius:var(--radius-sm);
+flex-shrink:0;box-shadow:0 4px 16px rgba(0,0,0,0.04);backdrop-filter:blur(10px)}
+.mascot-ico{font-size:2rem;flex-shrink:0;animation:bounce 2s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.mascot-txt{font-size:0.92rem;line-height:1.5;color:var(--text-mid);font-weight:600}
+.mascot-txt strong{color:var(--purple)}
+
+.prog-wrap{flex-shrink:0}
+.prog-info{display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.78rem;font-weight:700;color:var(--text-mid);opacity:0.7}
+.prog-bar{width:100%;height:10px;background:rgba(139,92,246,0.1);border-radius:10px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink),var(--amber));
+border-radius:10px;transition:width 0.6s ease;position:relative}
+.prog-fill::after{content:'';position:absolute;top:0;left:0;width:30px;height:100%;
+background:linear-gradient(90deg,transparent,rgba(255,255,255,0.5),transparent);animation:progShimmer 1.5s infinite}
+@keyframes progShimmer{0%{left:-30px}100%{left:100%}}
+
+.stats-bar{display:flex;justify-content:center;gap:10px;flex-shrink:0;flex-wrap:wrap}
+.s-pill{display:flex;align-items:center;gap:6px;padding:8px 16px;background:var(--card);
+border:1px solid rgba(139,92,246,0.1);border-radius:50px;font-weight:700;font-size:0.82rem;
+box-shadow:0 2px 8px rgba(0,0,0,0.03);backdrop-filter:blur(10px)}
+.s-pill .n{font-weight:900;font-size:0.95rem}
+
+.q-card{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--card);
+border:1px solid rgba(139,92,246,0.12);border-radius:var(--radius);padding:26px;
+animation:slideIn 0.4s ease-out;position:relative;box-shadow:var(--shadow);
+backdrop-filter:blur(20px)}
+.q-card::before{content:'';position:absolute;top:0;left:10%;right:10%;height:3px;
+background:linear-gradient(90deg,transparent,var(--purple),var(--pink),transparent);border-radius:0 0 4px 4px}
+@keyframes slideIn{from{opacity:0;transform:translateY(24px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.q-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;flex-shrink:0}
+.q-num{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;
+background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;
+border-radius:var(--radius-xs);font-weight:900;font-size:1.05rem;
+box-shadow:0 4px 16px rgba(139,92,246,0.3)}
+.q-fam{font-size:0.72rem;font-weight:700;color:var(--pink);background:rgba(236,72,153,0.1);
+padding:5px 12px;border-radius:10px;border:1px solid rgba(236,72,153,0.15)}
+.q-form{font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;padding:5px 12px;border-radius:10px}
+.qf-noun{background:#FEF3C7;color:#92400E;border:1px solid rgba(245,158,11,0.2)}
+.qf-verb{background:#EDE9FE;color:#5B21B6;border:1px solid rgba(99,102,241,0.2)}
+.qf-adj{background:#FCE7F3;color:#9D174D;border:1px solid rgba(236,72,153,0.2)}
+.qf-adv{background:#D1FAE5;color:#065F46;border:1px solid rgba(16,185,129,0.2)}
+.q-sent{font-size:clamp(1.1rem,2.8vw,1.5rem);line-height:1.65;font-weight:700;flex:1;
+display:flex;align-items:center;overflow-y:auto;color:var(--text)}
+.blank{display:inline-block;min-width:80px;padding:4px 16px;
+background:linear-gradient(135deg,rgba(139,92,246,0.12),rgba(236,72,153,0.12));
+border-radius:14px;color:var(--purple);font-weight:800;margin:0 4px;
+border:2px solid rgba(139,92,246,0.2);transition:all 0.3s}
+.blank.correct{background:rgba(16,185,129,0.12);color:var(--green);border-color:rgba(16,185,129,0.3)}
+.blank.wrong{background:rgba(239,68,68,0.12);color:var(--red);border-color:rgba(239,68,68,0.3)}
+
+.inp-row{display:flex;gap:10px;margin-top:14px;flex-shrink:0}
+.w-input{flex:1;padding:16px 22px;border:2px solid rgba(139,92,246,0.15);border-radius:var(--radius-sm);
+font-size:1.2rem;font-family:'Nunito',sans-serif;font-weight:700;color:var(--text);
+background:rgba(255,255,255,0.8);outline:none;transition:all 0.3s}
+.w-input:focus{border-color:var(--purple);background:#fff;box-shadow:0 0 0 4px rgba(139,92,246,0.1)}
+.w-input.correct-in{border-color:var(--green);background:rgba(16,185,129,0.08)}
+.w-input.wrong-in{border-color:var(--red);background:rgba(239,68,68,0.08)}
+.w-input:disabled{opacity:0.5;cursor:not-allowed}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 26px;
+border:none;border-radius:var(--radius-sm);font-family:'Nunito',sans-serif;font-size:1rem;
+font-weight:800;cursor:pointer;transition:all 0.2s;white-space:nowrap;position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(0.98)}
+.btn-check{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;
+box-shadow:0 4px 20px rgba(139,92,246,0.35);padding:16px 36px;font-size:1.05rem}
+.btn-check:hover{box-shadow:0 6px 28px rgba(139,92,246,0.45)}
+.btn-check:disabled{background:#CBD5E1;color:#94A3B8;cursor:not-allowed;box-shadow:none;transform:none}
+.btn-nav{background:var(--card);color:var(--text);border:2px solid rgba(139,92,246,0.12);
+box-shadow:0 2px 8px rgba(0,0,0,0.03);backdrop-filter:blur(10px)}
+.btn-nav:hover{background:rgba(139,92,246,0.06);box-shadow:0 4px 12px rgba(0,0,0,0.06)}
+.btn-nav:disabled{opacity:0.25;cursor:not-allowed;transform:none}
+.btn-home{background:linear-gradient(135deg,var(--pink),var(--red));color:#fff;
+box-shadow:0 4px 16px rgba(236,72,153,0.3)}
+.btn-home:hover{box-shadow:0 6px 24px rgba(236,72,153,0.4)}
+.btn-restart{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;
+padding:18px 44px;font-size:1.1rem;box-shadow:0 4px 20px rgba(139,92,246,0.35)}
+.btn-reset-stats{background:linear-gradient(135deg,var(--red),#DC2626);color:#fff;
+padding:14px 28px;font-size:0.95rem;box-shadow:0 4px 16px rgba(239,68,68,0.25)}
+.btn-stats{background:var(--card);color:var(--text-mid);border:2px solid rgba(139,92,246,0.12);
+padding:14px 26px;font-size:0.95rem;backdrop-filter:blur(10px)}
+.btn-stats:hover{background:rgba(139,92,246,0.06);color:var(--text)}
+
+.feedback{padding:14px 18px;border-radius:var(--radius-xs);font-weight:700;font-size:0.95rem;
+margin-top:10px;display:none;align-items:flex-start;gap:8px;animation:popIn 0.3s ease;
+flex-shrink:0;line-height:1.5}
+@keyframes popIn{from{opacity:0;transform:scale(0.94)}to{opacity:1;transform:scale(1)}}
+.feedback.show{display:flex}
+.fb-ok{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);color:#059669}
+.fb-no{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);color:#DC2626}
+
+.nav-row{display:flex;gap:10px;margin-top:12px;flex-shrink:0;flex-wrap:wrap}
+.nav-row .btn{flex:1;min-width:100px;padding:16px 22px;font-size:1rem}
+
+.welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+text-align:center;gap:18px;animation:slideIn 0.5s ease}
+.welcome .big-emoji{font-size:4.5rem;animation:pulse 2s ease-in-out infinite;
+filter:drop-shadow(0 8px 24px rgba(139,92,246,0.3))}
+@keyframes pulse{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.12) rotate(5deg)}}
+.welcome h2{font-size:2.2rem;font-weight:900;
+background:linear-gradient(135deg,var(--purple),var(--pink));
+-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.welcome p{font-size:1rem;color:var(--text-mid);max-width:520px;line-height:1.7;opacity:0.8}
+.total-row{padding:14px 24px;background:var(--card);border:1px solid rgba(139,92,246,0.1);
+border-radius:var(--radius-sm);display:flex;gap:28px;justify-content:center;flex-wrap:wrap;
+box-shadow:0 4px 16px rgba(0,0,0,0.04);backdrop-filter:blur(10px)}
+.total-row .t-item{text-align:center}
+.total-row .t-l{font-size:0.62rem;color:var(--text-light);font-weight:600;text-transform:uppercase;letter-spacing:1px}
+.total-row .t-v{font-size:1.4rem;font-weight:900;background:linear-gradient(135deg,var(--purple),var(--pink));
+-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+.results{flex:1;display:flex;align-items:center;justify-content:center;animation:slideIn 0.5s ease;
+overflow-y:auto;padding:20px 0}
+.res-card{background:var(--card);border:1px solid rgba(139,92,246,0.12);border-radius:var(--radius);
+padding:32px 28px;width:100%;max-width:620px;box-shadow:var(--shadow);text-align:center;
+position:relative;overflow:hidden;backdrop-filter:blur(20px)}
+.res-card::before{content:'';position:absolute;top:0;left:8%;right:8%;height:3px;
+background:linear-gradient(90deg,transparent,var(--purple),var(--pink),transparent);border-radius:0 0 4px 4px}
+.res-score{font-size:4rem;font-weight:900;
+background:linear-gradient(135deg,var(--purple),var(--pink),var(--amber));
+-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.res-lbl{font-size:1.1rem;color:var(--text-mid);font-weight:700;margin:8px 0 16px}
+.res-det{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.rd{padding:16px;border-radius:var(--radius-sm);text-align:center}
+.rd-ok{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2)}
+.rd-no{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2)}
+.rd .rn{font-size:2rem;font-weight:900;display:block}
+.rd .rl{font-size:0.8rem;font-weight:700;color:var(--text-mid);opacity:0.7}
+.grade-bar{width:100%;height:10px;background:rgba(139,92,246,0.1);border-radius:10px;overflow:hidden;margin:12px 0}
+.grade-fill{height:100%;border-radius:10px;transition:width 1.5s ease}
+.g-ex{background:linear-gradient(90deg,var(--green),var(--green-light))}
+.g-gd{background:linear-gradient(90deg,var(--amber),var(--amber-light))}
+.g-av{background:linear-gradient(90deg,#F97316,var(--amber))}
+.g-po{background:linear-gradient(90deg,var(--red),#F97316)}
+.rev{width:100%;max-height:280px;overflow-y:auto;text-align:left;margin-top:12px}
+.rev h3{font-size:0.9rem;margin-bottom:8px;color:var(--text-mid)}
+.ri{padding:10px 14px;border-radius:var(--radius-xs);margin-bottom:6px;font-size:0.85rem;
+font-weight:600;line-height:1.55}
+.ri-ok{background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.15)}
+.ri-no{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15)}
+.ca{color:var(--green);font-weight:800}
+.wa{color:var(--red);text-decoration:line-through}
+
+.hidden{display:none!important}
+
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.shake{animation:shake 0.4s ease}
+@keyframes bounceCard{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+.bounceCard{animation:bounceCard 0.35s ease}
+
+.streak-badge{position:fixed;top:16px;right:16px;padding:8px 20px;
+background:linear-gradient(135deg,var(--amber),#F97316);color:#fff;
+border-radius:50px;font-weight:800;font-size:0.9rem;z-index:50;
+transform:translateX(200px);transition:transform 0.4s cubic-bezier(0.68,-0.55,0.265,1.55);
+box-shadow:0 4px 20px rgba(245,158,11,0.4)}
+.streak-badge.show{transform:translateX(0)}
+
+.motiv{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);
+background:var(--card-solid);padding:36px 44px;border-radius:var(--radius);
+border:2px solid var(--pink);z-index:200;text-align:center;
+animation:popIn 0.4s cubic-bezier(0.68,-0.55,0.265,1.55) forwards;
+box-shadow:0 24px 64px rgba(0,0,0,0.15)}
+.motiv .emoji{font-size:3.5rem;margin-bottom:8px}
+.motiv .msg{font-size:1.2rem;font-weight:800;color:var(--text)}
+
+.confetti-c{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:100;overflow:hidden}
+.confetti-p{position:absolute;width:8px;height:8px;top:-10px;animation:cFall linear forwards}
+@keyframes cFall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+
+.s-modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(30,27,75,0.5);
+z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;
+animation:fadeIn 0.3s ease;backdrop-filter:blur(8px)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.s-content{background:var(--card-solid);border:1px solid rgba(139,92,246,0.15);
+border-radius:var(--radius);padding:32px;max-width:560px;width:100%;max-height:85vh;
+overflow-y:auto;position:relative;box-shadow:var(--shadow-lg)}
+.s-content h2{font-size:1.5rem;font-weight:900;margin-bottom:18px;
+background:linear-gradient(135deg,var(--purple),var(--pink));
+-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.s-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.s-box{padding:16px;background:rgba(139,92,246,0.04);border:1px solid rgba(139,92,246,0.08);
+border-radius:var(--radius-xs);text-align:center}
+.s-box .sv{font-size:1.7rem;font-weight:900;display:block}
+.s-box .sl{font-size:0.66rem;color:var(--text-light);font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+.s-box.purple .sv{color:var(--purple)}.s-box.pink .sv{color:var(--pink)}
+.s-box.amber .sv{color:var(--amber)}.s-box.green .sv{color:var(--green)}.s-box.red .sv{color:var(--red)}
+.ses-list{margin-top:14px}
+.ses-list h3{font-size:0.9rem;color:var(--text-mid);margin-bottom:8px}
+.ses-item{padding:9px 12px;background:rgba(139,92,246,0.03);border:1px solid rgba(139,92,246,0.08);
+border-radius:var(--radius-xs);margin-bottom:5px;display:flex;justify-content:space-between;
+align-items:center;font-size:0.82rem}
+.ses-item .sp{font-weight:900}
+.close-btn{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;
+background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.1);color:var(--text-mid);
+font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.close-btn:hover{background:rgba(139,92,246,0.12);color:var(--text)}
+
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(139,92,246,0.25);border-radius:3px}
+
+@media(max-width:640px){
+.container{padding:10px;gap:6px}.header{padding:8px 6px 4px}.q-card{padding:18px 12px}
+.q-sent{font-size:1rem}.inp-row{flex-direction:column}.nav-row{flex-direction:column}
+.nav-row .btn{min-width:auto}.res-card{padding:22px 14px}.res-score{font-size:3rem}
+.s-grid{grid-template-columns:1fr}.btn-check{padding:14px 18px;font-size:0.95rem}
+}
+</style>
+</head>
+<body>
+<div class="bg-wrap"></div>
+<div class="bg-shapes">
+<div class="bg-shape"></div><div class="bg-shape"></div>
+<div class="bg-shape"></div><div class="bg-shape"></div>
+</div>
+<div class="streak-badge" id="streakBadge">🔥 0</div>
+<div class="confetti-c" id="confettiC"></div>
+
+<div class="container">
+<div class="header">
+<h1>⚡ WORD FORMATION</h1>
+<p class="sub">Master English word forms</p>
+<div class="demo-badge">🎯 DEMO — 100 most frequent word forms</div>
+</div>
+
+<div class="mascot-bar">
+<div class="mascot-ico">🦉</div>
+<div class="mascot-txt" id="mascotTxt"><strong>Hi!</strong> Transform the word in brackets into the correct form. Let's go! 🚀</div>
+</div>
+
+<!-- WELCOME SCREEN -->
+<div id="welcomeScreen" class="welcome">
+<div class="big-emoji">🦉</div>
+<h2>Ready to train?</h2>
+<p>Each session gives you 25 random questions from the 100 most frequent word forms. Fill in the correct word form.</p>
+<div class="total-row">
+<div class="t-item"><div class="t-l">Sessions</div><div class="t-v" id="tsS">0</div></div>
+<div class="t-item"><div class="t-l">Answered</div><div class="t-v" id="tsA">0</div></div>
+<div class="t-item"><div class="t-l">Best Streak</div><div class="t-v" id="tsK">0</div></div>
+</div>
+<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+<button class="btn btn-check" onclick="startQuiz()" style="padding:18px 52px;font-size:1.2rem">🚀 Start Training</button>
+<button class="btn btn-stats" onclick="showStats()">📊 Statistics</button>
+</div>
+</div>
+
+<!-- QUIZ AREA -->
+<div id="quizArea" class="hidden" style="flex:1;display:flex;flex-direction:column;gap:10px;overflow:hidden">
+<div class="prog-wrap">
+<div class="prog-info"><span id="progText">1 / 25</span><span id="progPct">0%</span></div>
+<div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+</div>
+<div class="stats-bar">
+<div class="s-pill"><span>✅</span><span class="n" id="cCnt">0</span></div>
+<div class="s-pill"><span>❌</span><span class="n" id="wCnt">0</span></div>
+<div class="s-pill"><span>🔥</span><span class="n" id="sCnt">0</span></div>
+</div>
+<div class="q-card" id="qCard">
+<div class="q-top">
+<div class="q-num" id="qNum">1</div>
+<span class="q-fam" id="qFam">family</span>
+<span class="q-form" id="qForm">NOUN</span>
+</div>
+<div class="q-sent" id="qSent"></div>
+<div class="feedback" id="feedback"></div>
+<div class="inp-row">
+<input type="text" class="w-input" id="wInput" placeholder="Type your answer..." autocomplete="off" autocapitalize="off" spellcheck="false">
+<button class="btn btn-check" id="btnCheck" onclick="checkAnswer()">Check Answer</button>
+</div>
+<div class="nav-row">
+<button class="btn btn-home" onclick="goHome()">🏠 Home</button>
+<button class="btn btn-nav" id="btnPrev" onclick="prevQ()">← Previous</button>
+<button class="btn btn-nav" id="btnNext" onclick="nextQ()">Next →</button>
+</div>
+</div>
+</div>
+
+<!-- RESULTS SCREEN -->
+<div id="resultsScreen" class="results hidden">
+<div class="res-card">
+<div style="font-size:3.5rem;margin-bottom:6px">🦉</div>
+<h2 id="resTitle" style="font-size:1.4rem;font-weight:900;margin-bottom:6px">Session Complete!</h2>
+<div class="res-score" id="resScore">85%</div>
+<div class="res-lbl" id="resLbl">Great work!</div>
+<div class="grade-bar"><div class="grade-fill" id="gradeFill" style="width:0%"></div></div>
+<div class="res-det">
+<div class="rd rd-ok"><span class="rn" id="fCorr" style="color:var(--green)">0</span><span class="rl">Correct</span></div>
+<div class="rd rd-no"><span class="rn" id="fWrong" style="color:var(--red)">0</span><span class="rl">Wrong</span></div>
+</div>
+<div id="achArea" style="margin-bottom:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div>
+<div class="rev" id="revSec"></div>
+<div style="margin-top:16px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+<button class="btn btn-restart" onclick="restartQuiz()">🔄 New Session</button>
+<button class="btn btn-home" onclick="goHome()">🏠 Home</button>
+<button class="btn btn-stats" onclick="showStats()">📊 Stats</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- STATS MODAL -->
+<div id="statsModal" class="s-modal hidden" onclick="if(event.target===this)closeStats()">
+<div class="s-content">
+<button class="close-btn" onclick="closeStats()">✕</button>
+<h2>📊 Statistics</h2>
+<div class="s-grid">
+<div class="s-box purple"><span class="sv" id="sSess">0</span><span class="sl">Sessions</span></div>
+<div class="s-box green"><span class="sv" id="sAns">0</span><span class="sl">Answered</span></div>
+<div class="s-box pink"><span class="sv" id="sCor">0</span><span class="sl">Correct</span></div>
+<div class="s-box red"><span class="sv" id="sWro">0</span><span class="sl">Wrong</span></div>
+<div class="s-box amber"><span class="sv" id="sAcc">0%</span><span class="sl">Accuracy</span></div>
+<div class="s-box green"><span class="sv" id="sStr">0</span><span class="sl">Best Streak</span></div>
+<div class="s-box purple"><span class="sv" id="sAvg">0%</span><span class="sl">Avg Score</span></div>
+<div class="s-box pink"><span class="sv" id="sWrd">0</span><span class="sl">Unique Words</span></div>
+</div>
+<div class="ses-list" id="sesList"></div>
+<div style="margin-top:18px;text-align:center">
+<button class="btn btn-reset-stats" onclick="resetStats()">🗑️ Reset All Statistics</button>
+</div>
+</div>
+</div>
+
+<script>
+let audioCtx=null;
+function initAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)()}
+function playSound(type){try{initAudio();if(audioCtx.state==='suspended')audioCtx.resume();
+const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);
+if(type==='correct'){o.type='sine';o.frequency.setValueAtTime(523,audioCtx.currentTime);
+o.frequency.setValueAtTime(659,audioCtx.currentTime+0.1);o.frequency.setValueAtTime(784,audioCtx.currentTime+0.2);
+g.gain.setValueAtTime(0.18,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+0.4);
+o.start();o.stop(audioCtx.currentTime+0.4)}
+else if(type==='wrong'){o.type='sawtooth';o.frequency.setValueAtTime(200,audioCtx.currentTime);
+o.frequency.setValueAtTime(150,audioCtx.currentTime+0.15);g.gain.setValueAtTime(0.1,audioCtx.currentTime);
+g.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+0.3);o.start();o.stop(audioCtx.currentTime+0.3)}
+else if(type==='click'){o.type='sine';o.frequency.setValueAtTime(800,audioCtx.currentTime);
+g.gain.setValueAtTime(0.05,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+0.05);
+o.start();o.stop(audioCtx.currentTime+0.05)}
+else if(type==='ach'){o.type='sine';[523,659,784,1047].forEach((f,i)=>o.frequency.setValueAtTime(f,audioCtx.currentTime+i*0.12));
+g.gain.setValueAtTime(0.15,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+0.5);
+o.start();o.stop(audioCtx.currentTime+0.5)}
+}catch(e){}}
+
+// DEMO VERSION: 100 most frequent word forms
+const Q=[
+{b:"SCIENCE",s:"The latest ______ discoveries have changed our understanding of the universe.",h:"NOUN — a person who does scientific research (plural)",a:["scientists"],f:"noun",fm:"science"},
+{b:"SCIENCE",s:"The experiment was conducted under strict ______ conditions.",h:"ADJECTIVE — relating to science",a:["scientific"],f:"adjective",fm:"science"},
+{b:"SCIENCE",s:"The data was ______ analyzed to ensure accuracy.",h:"ADVERB — in a scientific manner",a:["scientifically"],f:"adverb",fm:"science"},
+{b:"SECURITY",s:"The building has very tight ______ measures.",h:"NOUN — the state of being protected",a:["security"],f:"noun",fm:"security"},
+{b:"SECURITY",s:"He felt ______ walking home alone at night.",h:"ADJECTIVE — the opposite of safe",a:["insecure"],f:"adjective",fm:"security"},
+{b:"SECURITY",s:"She felt ______ in her new job after the probation period.",h:"ADJECTIVE — safe and protected",a:["secure"],f:"adjective",fm:"security"},
+{b:"SELECTION",s:"The manager was very ______ about who to hire.",h:"ADJECTIVE — careful about choosing",a:["selective"],f:"adjective",fm:"selection"},
+{b:"SELECTION",s:"The final ______ of candidates will take place next week.",h:"NOUN — the act of choosing",a:["selection"],f:"noun",fm:"selection"},
+{b:"SENSE",s:"It was ______ of him to bring an umbrella.",h:"ADJECTIVE — showing good judgment",a:["sensible"],f:"adjective",fm:"sense"},
+{b:"SENSE",s:"The dog is very ______ to loud noises.",h:"ADJECTIVE — easily affected by something",a:["sensitive"],f:"adjective",fm:"sense"},
+{b:"SHAME",s:"It was a ______ way to treat someone.",h:"ADJECTIVE — deserving shame",a:["shameful"],f:"adjective",fm:"shame"},
+{b:"SHAME",s:"She felt ______ after forgetting her friend's birthday.",h:"ADJECTIVE — feeling embarrassed or guilty",a:["ashamed"],f:"adjective",fm:"shame"},
+{b:"SOCIETY",s:"We live in a complex ______.",h:"NOUN — people living together in a community",a:["society"],f:"noun",fm:"society"},
+{b:"SOCIETY",s:"School helps children ______ with others.",h:"VERB — to mix with other people",a:["socialize","socialise"],f:"verb",fm:"society"},
+{b:"STRENGTH",s:"He is a very ______ man who can lift heavy boxes.",h:"ADJECTIVE — having power",a:["strong"],f:"adjective",fm:"strength"},
+{b:"STRENGTH",s:"She ______ believes in equal rights.",h:"ADVERB — with strong conviction",a:["strongly"],f:"adverb",fm:"strength"},
+{b:"STRENGTH",s:"Physical ______ is important for athletes.",h:"NOUN — the quality of being strong",a:["strength"],f:"noun",fm:"strength"},
+{b:"STRESS",s:"Working in a hospital can be very ______.",h:"ADJECTIVE — causing stress",a:["stressful"],f:"adjective",fm:"stress"},
+{b:"STRESS",s:"Too much ______ can cause health problems.",h:"NOUN — mental or emotional pressure",a:["stress"],f:"noun",fm:"stress"},
+{b:"SUCCESS",s:"The project was a great ______.",h:"NOUN — the achievement of a goal",a:["success"],f:"noun",fm:"success"},
+{b:"SUCCESS",s:"She is a very ______ businesswoman.",h:"ADJECTIVE — achieving good results",a:["successful"],f:"adjective",fm:"success"},
+{b:"SUCCESS",s:"The team ______ completed the task on time.",h:"ADVERB — in a successful way",a:["successfully"],f:"adverb",fm:"success"},
+{b:"SUCCESS",s:"He ______ in passing the exam on his first attempt.",h:"VERB — to achieve a desired result",a:["succeeded"],f:"verb",fm:"success"},
+{b:"THOUGHT",s:"She is a very ______ person who always considers others.",h:"ADJECTIVE — showing consideration for others",a:["thoughtful"],f:"adjective",fm:"thought"},
+{b:"THOUGHT",s:"It was ______ of him not to say thank you.",h:"ADJECTIVE — not showing consideration",a:["thoughtless"],f:"adjective",fm:"thought"},
+{b:"THOUGHT",s:"He ______ planned the surprise party.",h:"ADVERB — in a thoughtful way",a:["thoughtfully"],f:"adverb",fm:"thought"},
+{b:"UNDERSTANDING",s:"The instructions were easy to ______.",h:"VERB — to comprehend",a:["understand"],f:"verb",fm:"understanding"},
+{b:"UNDERSTANDING",s:"There was a ______ about the meeting time.",h:"NOUN — wrong interpretation",a:["misunderstanding"],f:"noun",fm:"understanding"},
+{b:"UNDERSTANDING",s:"She showed great ______ when I explained my mistake.",h:"NOUN — sympathetic awareness",a:["understanding"],f:"noun",fm:"understanding"},
+{b:"VALUE",s:"The old painting turned out to be very ______.",h:"ADJECTIVE — worth a lot of money or very useful",a:["valuable"],f:"adjective",fm:"value"},
+{b:"VALUE",s:"Honesty is a ______ that many people admire.",h:"NOUN — a principle or standard",a:["value"],f:"noun",fm:"value"},
+{b:"VALUE",s:"The company ______ its employees' contributions.",h:"VERB — to consider important",a:["values"],f:"verb",fm:"value"},
+{b:"VARIETY",s:"The store sells a ______ of different products.",h:"NOUN — a range of different things",a:["variety"],f:"noun",fm:"variety"},
+{b:"VARIETY",s:"The garden has ______ flowers blooming in spring.",h:"ADJECTIVE — of different kinds",a:["various"],f:"adjective",fm:"variety"},
+{b:"VISION",s:"The stars are ______ to the naked eye.",h:"ADJECTIVE — able to be seen",a:["visible"],f:"adjective",fm:"vision"},
+{b:"VISION",s:"The stain was barely ______ on the carpet.",h:"ADJECTIVE — not able to be seen",a:["invisible"],f:"adjective",fm:"vision"},
+{b:"VISIT",s:"We had a wonderful ______ to the museum.",h:"NOUN — an act of going to see a place",a:["visit"],f:"noun",fm:"visit"},
+{b:"VISIT",s:"The ______ was impressed by the city's architecture.",h:"NOUN — a person who visits",a:["visitor"],f:"noun",fm:"visit"},
+{b:"VISIT",s:"I plan to ______ my grandmother this weekend.",h:"VERB — to go to see someone",a:["visit"],f:"verb",fm:"visit"},
+{b:"WEAKNESS",s:"He felt ______ after being ill for a week.",h:"ADJECTIVE — not strong",a:["weak"],f:"adjective",fm:"weakness"},
+{b:"WEAKNESS",s:"The storm ______ as it moved inland.",h:"VERB — to become weaker",a:["weakened"],f:"verb",fm:"weakness"},
+{b:"WILLING",s:"She was ______ to help with the project.",h:"ADJECTIVE — ready to do something",a:["willing"],f:"adjective",fm:"willingness"},
+{b:"WILLING",s:"Her ______ to help was greatly appreciated.",h:"NOUN — readiness to do something",a:["willingness"],f:"noun",fm:"willingness"},
+{b:"WIDTH",s:"The river is very ______ at this point.",h:"ADJECTIVE — having a large distance from side to side",a:["wide"],f:"adjective",fm:"width"},
+{b:"WIDTH",s:"We need to ______ the road to allow more traffic.",h:"VERB — to make wider",a:["widen"],f:"verb",fm:"width"},
+{b:"WIDTH",s:"The ______ of the table is two metres.",h:"NOUN — the measurement from side to side",a:["width"],f:"noun",fm:"width"},
+{b:"COURAGE",s:"It was very ______ of her to speak up.",h:"ADJECTIVE — showing bravery",a:["courageous"],f:"adjective",fm:"courage"},
+{b:"COURAGE",s:"His words ______ me to try harder.",h:"VERB — to give confidence",a:["encouraged"],f:"verb",fm:"courage"},
+{b:"COURAGE",s:"Don't let criticism ______ you from your goals.",h:"VERB — to prevent someone from doing something",a:["discourage"],f:"verb",fm:"courage"},
+{b:"CREATION",s:"The artist's latest ______ was displayed in the gallery.",h:"NOUN — something that has been made",a:["creation"],f:"noun",fm:"creation"},
+{b:"CREATION",s:"She has a very ______ imagination.",h:"ADJECTIVE — able to produce original ideas",a:["creative"],f:"adjective",fm:"creation"},
+{b:"CRITICISM",s:"The movie received harsh ______ from reviewers.",h:"NOUN — the expression of disapproval",a:["criticism"],f:"noun",fm:"criticism"},
+{b:"CRITICISM",s:"His analysis was very ______ and detailed.",h:"ADJECTIVE — involving careful judgment",a:["critical"],f:"adjective",fm:"criticism"},
+{b:"DANGER",s:"Swimming in that river is very ______.",h:"ADJECTIVE — likely to cause harm",a:["dangerous"],f:"adjective",fm:"danger"},
+{b:"DANGER",s:"Pollution can ______ marine life.",h:"VERB — to put at risk",a:["endanger"],f:"verb",fm:"danger"},
+{b:"DECISION",s:"The final ______ will be made tomorrow.",h:"NOUN — a choice made after consideration",a:["decision"],f:"noun",fm:"decision"},
+{b:"DECISION",s:"I can't ______ what to wear tonight.",h:"VERB — to make a choice",a:["decide"],f:"verb",fm:"decision"},
+{b:"DEFENSE",s:"The team played excellent ______ in the second half.",h:"NOUN — the action of protecting",a:["defense","defence"],f:"noun",fm:"defense"},
+{b:"DEFENSE",s:"The army was called in to ______ the border.",h:"VERB — to protect from attack",a:["defend"],f:"verb",fm:"defense"},
+{b:"INDEPENDENCE",s:"The country gained its ______ in 1947.",h:"NOUN — freedom from outside control",a:["independence"],f:"noun",fm:"independence"},
+{b:"INDEPENDENCE",s:"Children should learn to ______ on themselves.",h:"VERB — to rely on",a:["depend"],f:"verb",fm:"independence"},
+{b:"DETERMINATION",s:"She was ______ to finish the race despite the pain.",h:"ADJECTIVE — having made a firm decision",a:["determined"],f:"adjective",fm:"determination"},
+{b:"DETERMINATION",s:"The committee will ______ the winner tomorrow.",h:"VERB — to decide or settle",a:["determine"],f:"verb",fm:"determination"},
+{b:"DEVELOPMENT",s:"The ______ of new technology is accelerating.",h:"NOUN — the process of growing or improving",a:["development"],f:"noun",fm:"development"},
+{b:"DEVELOPMENT",s:"The software ______ team met to discuss the project.",h:"NOUN — a person who develops",a:["developer"],f:"noun",fm:"development"},
+{b:"DIFFICULTY",s:"The exam was very ______.",h:"ADJECTIVE — not easy",a:["difficult"],f:"adjective",fm:"difficulty"},
+{b:"DIFFICULTY",s:"She had ______ understanding the instructions.",h:"NOUN — the state of being hard to do",a:["difficulty"],f:"noun",fm:"difficulty"},
+{b:"DIFFERENCE",s:"The twins are very ______ in appearance.",h:"ADJECTIVE — not the same",a:["different"],f:"adjective",fm:"difference"},
+{b:"DIFFERENCE",s:"They were treated ______ by the teacher.",h:"ADVERB — in a different way",a:["differently"],f:"adverb",fm:"difference"},
+{b:"DIRECTION",s:"The instructions were very ______.",h:"ADJECTIVE — straight or straightforward",a:["direct"],f:"adjective",fm:"direction"},
+{b:"DIRECTION",s:"She was ______ involved in the project.",h:"ADVERB — in a direct way",a:["directly"],f:"adverb",fm:"direction"},
+{b:"DISASTER",s:"The earthquake was a natural ______.",h:"NOUN — a sudden event causing great damage",a:["disaster"],f:"noun",fm:"disaster"},
+{b:"DISASTER",s:"The results of the experiment were ______.",h:"ADJECTIVE — causing or involving disaster",a:["disastrous"],f:"adjective",fm:"disaster"},
+{b:"DISCOVERY",s:"The ______ of penicillin changed medicine forever.",h:"NOUN — the act of finding something",a:["discovery"],f:"noun",fm:"discovery"},
+{b:"DISCOVERY",s:"Scientists ______ a new species of frog.",h:"VERB — to find something for the first time",a:["discovered"],f:"verb",fm:"discovery"},
+{b:"DISCUSSION",s:"We had a long ______ about the project.",h:"NOUN — conversation about a topic",a:["discussion"],f:"noun",fm:"discussion"},
+{b:"DISCUSSION",s:"The committee will ______ the proposal tomorrow.",h:"VERB — to talk about in detail",a:["discuss"],f:"verb",fm:"discussion"},
+{b:"DISTANCE",s:"The town is quite ______ from the city.",h:"ADJECTIVE — far away",a:["distant"],f:"adjective",fm:"distance"},
+{b:"DISTANCE",s:"The ______ between the two cities is 500 km.",h:"NOUN — the amount of space between things",a:["distance"],f:"noun",fm:"distance"},
+{b:"DRAMA",s:"The situation improved ______ over the weekend.",h:"ADVERB — in a dramatic way",a:["dramatically"],f:"adverb",fm:"drama"},
+{b:"DRAMA",s:"She studied ______ at the university.",h:"NOUN — a serious play or the study of plays",a:["drama"],f:"noun",fm:"drama"},
+{b:"EASE",s:"The task was surprisingly ______.",h:"ADJECTIVE — not difficult",a:["easy"],f:"adjective",fm:"ease"},
+{b:"EASE",s:"She ______ passed the test.",h:"ADVERB — without difficulty",a:["easily"],f:"adverb",fm:"ease"},
+{b:"ECONOMY",s:"The country's ______ is growing steadily.",h:"NOUN — the system of money and trade",a:["economy"],f:"noun",fm:"economy"},
+{b:"ECONOMY",s:"The report focused on ______ factors.",h:"ADJECTIVE — relating to the economy",a:["economic"],f:"adjective",fm:"economy"},
+{b:"EDUCATION",s:"She is well-______ and speaks three languages.",h:"ADJECTIVE — having received education",a:["educated"],f:"adjective",fm:"education"},
+{b:"EDUCATION",s:"Free ______ is available to all children.",h:"NOUN — the process of learning",a:["education"],f:"noun",fm:"education"},
+{b:"EFFECT",s:"The new policy was very ______.",h:"ADJECTIVE — producing the desired result",a:["effective"],f:"adjective",fm:"effect"},
+{b:"EFFECT",s:"The medicine was ______ administered.",h:"ADVERB — in an effective way",a:["effectively"],f:"adverb",fm:"effect"},
+{b:"EMPLOYMENT",s:"The company will ______ fifty new workers.",h:"VERB — to give work to",a:["employ"],f:"verb",fm:"employment"},
+{b:"EMPLOYMENT",s:"She is currently ______ as a teacher.",h:"ADJECTIVE — without a job",a:["unemployed"],f:"adjective",fm:"employment"},
+{b:"EMPLOYMENT",s:"The factory is the largest ______ in the town.",h:"NOUN — a person who employs people",a:["employer"],f:"noun",fm:"employment"},
+{b:"EMPLOYMENT",s:"The new ______ will start next Monday.",h:"NOUN — a person who works for someone",a:["employee"],f:"noun",fm:"employment"},
+{b:"ESSENCE",s:"Water is ______ for all living things.",h:"ADJECTIVE — absolutely necessary",a:["essential"],f:"adjective",fm:"essence"},
+{b:"END",s:"The road seemed ______.",h:"ADJECTIVE — without end",a:["endless"],f:"adjective",fm:"end"},
+{b:"END",s:"The war finally came to an ______.",h:"NOUN — the final part of something",a:["end"],f:"noun",fm:"end"},
+{b:"END",s:"We need to ______ the meeting by 5 o'clock.",h:"VERB — to finish",a:["end"],f:"verb",fm:"end"},
+{b:"ENJOYMENT",s:"The concert was very ______.",h:"ADJECTIVE — giving pleasure",a:["enjoyable"],f:"adjective",fm:"enjoyment"},
+{b:"ENJOYMENT",s:"Reading is a great source of ______.",h:"NOUN — the state of enjoying",a:["enjoyment"],f:"noun",fm:"enjoyment"},
+{b:"ENJOYMENT",s:"We ______ playing games together.",h:"VERB — to have fun doing",a:["enjoy"],f:"verb",fm:"enjoyment"},
+{b:"ENTERTAINMENT",s:"The show was very ______.",h:"ADJECTIVE — amusing and enjoyable",a:["entertaining"],f:"adjective",fm:"entertainment"},
+{b:"ENTERTAINMENT",s:"Movies are a popular form of ______.",h:"NOUN — the action of entertaining",a:["entertainment"],f:"noun",fm:"entertainment"},
+{b:"ENVIRONMENT",s:"We must protect the natural ______.",h:"NOUN — the surroundings we live in",a:["environment"],f:"noun",fm:"environment"},
+{b:"ENVIRONMENT",s:"The company operates ______ responsibly.",h:"ADVERB — in an environmentally friendly way",a:["environmentally"],f:"adverb",fm:"environment"},
+{b:"INVESTMENT",s:"He made a large ______ in the stock market.",h:"NOUN — money put into something for profit",a:["investment"],f:"noun",fm:"investment"},
+{b:"INVESTMENT",s:"She is a major ______ in the company.",h:"NOUN — a person who invests",a:["investor"],f:"noun",fm:"investment"},
+{b:"INVESTMENT",s:"They decided to ______ in renewable energy.",h:"VERB — to put money into something",a:["invest"],f:"verb",fm:"investment"},
+{b:"KNOWLEDGE",s:"She is very ______ about history.",h:"ADJECTIVE — having a lot of knowledge",a:["knowledgeable"],f:"adjective",fm:"knowledge"},
+{b:"KNOWLEDGE",s:"The book is ______ to most people.",h:"ADJECTIVE — not known",a:["unknown"],f:"adjective",fm:"knowledge"},
+{b:"LAW",s:"The ______ system protects citizens' rights.",h:"ADJECTIVE — relating to law",a:["legal"],f:"adjective",fm:"law"},
+{b:"LAW",s:"The ______ advised her client in court.",h:"NOUN — a person who practices law",a:["lawyer"],f:"noun",fm:"law"},
+{b:"KINDNESS",s:"It was very ______ of you to help.",h:"ADJECTIVE — showing care and concern",a:["kind"],f:"adjective",fm:"kindness"},
+{b:"KINDNESS",s:"Thank you for your ______.",h:"NOUN — the quality of being kind",a:["kindness"],f:"noun",fm:"kindness"},
+{b:"LEADERSHIP",s:"She showed great ______ during the crisis.",h:"NOUN — the action of leading",a:["leadership"],f:"noun",fm:"leadership"},
+{b:"LEADERSHIP",s:"He is a natural ______.",h:"NOUN — a person who leads",a:["leader"],f:"noun",fm:"leadership"},
+{b:"LEGISLATION",s:"The activity was ______.",h:"ADJECTIVE — against the law",a:["illegal"],f:"adjective",fm:"legislation"},
+{b:"LUCK",s:"She was ______ to win the competition.",h:"ADJECTIVE — having good luck",a:["lucky"],f:"adjective",fm:"luck"},
+{b:"LUCK",s:"Good ______ with your exam!",h:"NOUN — chance bringing good results",a:["luck"],f:"noun",fm:"luck"},
+{b:"MAJORITY",s:"The ______ of people voted for the new law.",h:"NOUN — the greater number",a:["majority"],f:"noun",fm:"majority"},
+{b:"MARRIAGE",s:"They plan to ______ in June.",h:"VERB — to become husband and wife",a:["marry"],f:"verb",fm:"marriage"},
+{b:"MARRIAGE",s:"Their ______ lasted for 50 years.",h:"NOUN — the state of being married",a:["marriage"],f:"noun",fm:"marriage"},
+{b:"MEANING",s:"The experience was very ______.",h:"ADJECTIVE — having a purpose or significance",a:["meaningful"],f:"adjective",fm:"meaning"},
+{b:"MEANING",s:"The word 'happy' ______ feeling pleased.",h:"VERB — to signify",a:["means"],f:"verb",fm:"meaning"},
+{b:"MEMORY",s:"The trip was a ______ experience.",h:"ADJECTIVE — worth remembering",a:["memorable"],f:"adjective",fm:"memory"},
+{b:"MIX",s:"The ingredients were well ______.",h:"ADJECTIVE — combined together",a:["mixed"],f:"adjective",fm:"mix"},
+{b:"MIX",s:"The ______ of colours was beautiful.",h:"NOUN — a combination",a:["mixture"],f:"noun",fm:"mix"},
+{b:"NATION",s:"The ______ team won the championship.",h:"ADJECTIVE — relating to a nation",a:["national"],f:"adjective",fm:"nation"},
+{b:"NECESSITY",s:"Food and water are ______ for survival.",h:"ADJECTIVE — needed",a:["necessary"],f:"adjective",fm:"necessity"},
+{b:"NECESSITY",s:"Patience is a ______ in teaching.",h:"NOUN — something that is needed",a:["necessity"],f:"noun",fm:"necessity"},
+{b:"NERVE",s:"She felt very ______ before the interview.",h:"ADJECTIVE — worried or anxious",a:["nervous"],f:"adjective",fm:"nerve"},
+{b:"OBEDIENCE",s:"The soldiers showed strict ______.",h:"NOUN — the act of obeying",a:["obedience"],f:"noun",fm:"obedience"},
+{b:"OBEDIENCE",s:"You must ______ the teacher's orders.",h:"VERB — to follow rules",a:["obey"],f:"verb",fm:"obedience"},
+{b:"OCCASION",s:"He ______ visits his hometown.",h:"ADVERB — sometimes",a:["occasionally"],f:"adverb",fm:"occasion"},
+{b:"OPPOSITION",s:"Many people ______ the decision.",h:"VERB — to be against",a:["oppose"],f:"verb",fm:"opposition"},
+{b:"ORIGIN",s:"The ______ of the word is Latin.",h:"NOUN — the point where something begins",a:["origin"],f:"noun",fm:"origin"},
+{b:"ORIGIN",s:"The design is very ______.",h:"ADJECTIVE — being the first of its kind",a:["original"],f:"adjective",fm:"origin"},
+{b:"ORIGIN",s:"The story was ______ written in French.",h:"ADVERB — at first",a:["originally"],f:"adverb",fm:"origin"},
+{b:"PATIENCE",s:"She is very ______ with children.",h:"ADJECTIVE — able to wait calmly",a:["patient"],f:"adjective",fm:"patience"},
+{b:"PATIENCE",s:"______ is a virtue.",h:"NOUN — the ability to wait calmly",a:["Patience","patience"],f:"noun",fm:"patience"},
+{b:"PERFORMANCE",s:"The actor gave an amazing ______.",h:"NOUN — the act of performing",a:["performance"],f:"noun",fm:"performance"},
+{b:"PERFORMANCE",s:"The band will ______ tonight.",h:"VERB — to present a show",a:["perform"],f:"verb",fm:"performance"},
+{b:"POPULARITY",s:"The singer's ______ has grown rapidly.",h:"NOUN — the state of being liked by many",a:["popularity"],f:"noun",fm:"popularity"},
+{b:"POPULARITY",s:"The idea is very ______ among young people.",h:"ADJECTIVE — liked by many",a:["popular"],f:"adjective",fm:"popularity"},
+{b:"POSSIBILITY",s:"The task is ______ to complete in one day.",h:"ADJECTIVE — able to be done",a:["possible"],f:"adjective",fm:"possibility"},
+{b:"POSSIBILITY",s:"There is a ______ of rain tomorrow.",h:"NOUN — something that may happen",a:["possibility"],f:"noun",fm:"possibility"},
+{b:"POWER",s:"She is a very ______ woman.",h:"ADJECTIVE — having great strength or influence",a:["powerful"],f:"adjective",fm:"power"},
+{b:"POWER",s:"Education can ______ individuals.",h:"VERB — to give power or ability",a:["empower"],f:"verb",fm:"power"},
+{b:"PREDICTION",s:"The weather ______ was accurate.",h:"NOUN — a statement about the future",a:["prediction"],f:"noun",fm:"prediction"},
+{b:"PREPARATION",s:"Good ______ is key to success.",h:"NOUN — the action of preparing",a:["preparation"],f:"noun",fm:"preparation"},
+{b:"PREPARATION",s:"She was well-______ for the exam.",h:"ADJECTIVE — ready",a:["prepared"],f:"adjective",fm:"preparation"},
+{b:"PROBABILITY",s:"It is ______ that it will rain.",h:"ADJECTIVE — likely to happen",a:["probable"],f:"adjective",fm:"probability"},
+{b:"PROBABILITY",s:"The results were ______ correct.",h:"ADVERB — almost certainly",a:["probably"],f:"adverb",fm:"probability"},
+{b:"PROTECTION",s:"The fence provides ______ from the wind.",h:"NOUN — the act of keeping safe",a:["protection"],f:"noun",fm:"protection"},
+{b:"PROTECTION",s:"Sunscreen can ______ your skin from UV rays.",h:"VERB — to keep safe",a:["protect"],f:"verb",fm:"protection"},
+{b:"REALITY",s:"The story is based on ______ events.",h:"ADJECTIVE — actually existing",a:["real"],f:"adjective",fm:"reality"},
+{b:"REALITY",s:"She ______ enjoyed the party.",h:"ADVERB — truly or actually",a:["really"],f:"adverb",fm:"reality"},
+{b:"REASON",s:"There is no ______ to worry.",h:"NOUN — a cause or explanation",a:["reason"],f:"noun",fm:"reason"},
+{b:"REASON",s:"The price increase is ______.",h:"ADJECTIVE — fair and sensible",a:["reasonable"],f:"adjective",fm:"reason"},
+{b:"RECOVERY",s:"The patient is making a good ______.",h:"NOUN — the process of getting better",a:["recovery"],f:"noun",fm:"recovery"},
+{b:"REDUCTION",s:"There has been a ______ in crime.",h:"NOUN — the act of making smaller",a:["reduction"],f:"noun",fm:"reduction"},
+{b:"REDUCTION",s:"The company will ______ its workforce.",h:"VERB — to make smaller",a:["reduce"],f:"verb",fm:"reduction"},
+{b:"RELATION",s:"The ______ between the two countries is strong.",h:"NOUN — a connection",a:["relation"],f:"noun",fm:"relation"},
+{b:"RELATION",s:"The two issues are ______.",h:"ADJECTIVE — connected",a:["related"],f:"adjective",fm:"relation"},
+{b:"REPETITION",s:"Please ______ the instructions.",h:"VERB — to say again",a:["repeat"],f:"verb",fm:"repetition"},
+{b:"RESPECT",s:"He is a very ______ person.",h:"ADJECTIVE — showing respect",a:["respectful"],f:"adjective",fm:"respect"},
+{b:"RESPECT",s:"He showed no ______ for the rules.",h:"NOUN — admiration or regard",a:["respect"],f:"noun",fm:"respect"},
+{b:"RESPONSIBILITY",s:"She is a very ______ person.",h:"ADJECTIVE — able to be trusted",a:["responsible"],f:"adjective",fm:"responsibility"},
+{b:"RESPONSIBILITY",s:"Taking care of a pet is a big ______.",h:"NOUN — a duty",a:["responsibility"],f:"noun",fm:"responsibility"},
+{b:"SAFETY",s:"The children are ______ in the playground.",h:"ADJECTIVE — not in danger",a:["safe"],f:"adjective",fm:"safety"},
+{b:"SAFETY",s:"______ is our top priority.",h:"NOUN — the state of being safe",a:["Safety","safety"],f:"noun",fm:"safety"},
+{b:"SCARE",s:"The movie was very ______.",h:"ADJECTIVE — causing fear",a:["scary"],f:"adjective",fm:"scare"},
+{b:"SCARE",s:"The child was ______ of the dark.",h:"ADJECTIVE — frightened",a:["scared"],f:"adjective",fm:"scare"},
+{b:"SATISFACTION",s:"The customer was very ______ with the service.",h:"ADJECTIVE — pleased",a:["satisfied"],f:"adjective",fm:"satisfaction"},
+{b:"SATISFACTION",s:"There was a look of ______ on her face.",h:"NOUN — the feeling of being pleased",a:["satisfaction"],f:"noun",fm:"satisfaction"},
+{b:"ABILITY",s:"She has the ______ to solve complex problems.",h:"NOUN — the power to do something",a:["ability"],f:"noun",fm:"ability"},
+{b:"ABILITY",s:"He is ______ to walk after the accident.",h:"ADJECTIVE — not able",a:["unable"],f:"adjective",fm:"ability"},
+{b:"ABILITY",s:"The new tool will ______ workers to do more.",h:"VERB — to make able",a:["enable"],f:"verb",fm:"ability"},
+{b:"ADDICTION",s:"The drug is highly ______.",h:"ADJECTIVE — causing addiction",a:["addictive"],f:"adjective",fm:"addiction"},
+{b:"ACHIEVEMENT",s:"Winning the prize was a great ______.",h:"NOUN — something accomplished",a:["achievement"],f:"noun",fm:"achievement"},
+{b:"ACHIEVEMENT",s:"She managed to ______ her goals.",h:"VERB — to successfully reach",a:["achieve"],f:"verb",fm:"achievement"},
+{b:"AGREEMENT",s:"They reached an ______ on the terms.",h:"NOUN — a mutual arrangement",a:["agreement"],f:"noun",fm:"agreement"},
+{b:"AGREEMENT",s:"I ______ with your opinion.",h:"VERB — to have the same opinion",a:["agree"],f:"verb",fm:"agreement"},
+{b:"AMAZEMENT",s:"The magic show was ______.",h:"ADJECTIVE — causing surprise and wonder",a:["amazing"],f:"adjective",fm:"amazement"},
+{b:"AMAZEMENT",s:"To my ______, he passed the exam.",h:"NOUN — great surprise",a:["amazement"],f:"noun",fm:"amazement"},
+{b:"APPEARANCE",s:"Her ______ at the party was unexpected.",h:"NOUN — the act of appearing",a:["appearance"],f:"noun",fm:"appearance"},
+{b:"APPEARANCE",s:"It was ______ that he was lying.",h:"ADJECTIVE — seeming to be true",a:["apparent"],f:"adjective",fm:"appearance"},
+{b:"APPEARANCE",s:"He was ______ not interested.",h:"ADVERB — seemingly",a:["apparently"],f:"adverb",fm:"appearance"},
+{b:"ATTENTION",s:"The teacher asked for the students' ______.",h:"NOUN — the act of focusing the mind",a:["attention"],f:"noun",fm:"attention"},
+{b:"ATTENTION",s:"The students were asked to ______ to the teacher.",h:"VERB — to be present and listen",a:["attend"],f:"verb",fm:"attention"},
+{b:"ATTRACTION",s:"The tourist ______ drew thousands of visitors.",h:"NOUN — something that attracts",a:["attraction"],f:"noun",fm:"attraction"},
+{b:"ATTRACTION",s:"The city is very ______ to tourists.",h:"ADJECTIVE — appealing",a:["attractive"],f:"adjective",fm:"attraction"},
+{b:"AVAILABILITY",s:"The product is currently ______.",h:"ADJECTIVE — able to be obtained",a:["available"],f:"adjective",fm:"availability"},
+{b:"AWARENESS",s:"She is ______ of the risks.",h:"ADJECTIVE — knowing about something",a:["aware"],f:"adjective",fm:"awareness"},
+{b:"BEHAVIOR",s:"The child's ______ was excellent.",h:"NOUN — the way someone acts",a:["behavior","behaviour"],f:"noun",fm:"behavior"},
+{b:"BELIEF",s:"I ______ that he is innocent.",h:"VERB — to accept as true",a:["believe"],f:"verb",fm:"belief"},
+{b:"BELIEF",s:"The story is completely ______.",h:"ADJECTIVE — not able to be believed",a:["unbelievable"],f:"adjective",fm:"belief"},
+{b:"BENEFIT",s:"Exercise is ______ to your health.",h:"ADJECTIVE — producing good results",a:["beneficial"],f:"adjective",fm:"benefit"},
+{b:"BENEFIT",s:"The new policy will ______ everyone.",h:"NOUN — an advantage",a:["benefit"],f:"noun",fm:"benefit"},
+{b:"CARE",s:"She is very ______ with her work.",h:"ADJECTIVE — giving attention to detail",a:["careful"],f:"adjective",fm:"care"},
+{b:"CARE",s:"He was ______ and dropped the vase.",h:"ADJECTIVE — not careful",a:["careless"],f:"adjective",fm:"care"},
+{b:"CARE",s:"Take ______ of your belongings.",h:"NOUN — attention or protection",a:["care"],f:"noun",fm:"care"},
+{b:"CERTAINTY",s:"It is ______ that the sun will rise.",h:"ADJECTIVE — sure",a:["certain"],f:"adjective",fm:"certainty"},
+{b:"CERTAINTY",s:"She will ______ be late.",h:"ADVERB — without doubt",a:["certainly"],f:"adverb",fm:"certainty"},
+{b:"CHANGE",s:"The weather is very ______ in spring.",h:"ADJECTIVE — able to change",a:["changeable"],f:"adjective",fm:"change"},
+{b:"CHANGE",s:"She decided to ______ her career.",h:"VERB — to make different",a:["change"],f:"verb",fm:"change"},
+{b:"CHILD",s:"The ______ played in the park.",h:"NOUN — a young person",a:["child"],f:"noun",fm:"child"},
+{b:"CHILD",s:"Her ______ was spent in the countryside.",h:"NOUN — the time of being a child",a:["childhood"],f:"noun",fm:"child"},
+{b:"COLOUR",s:"The garden was very ______ in spring.",h:"ADJECTIVE — having bright colours",a:["colourful","colorful"],f:"adjective",fm:"colour"},
+{b:"CRUELTY",s:"The act was very ______.",h:"ADJECTIVE — causing pain",a:["cruel"],f:"adjective",fm:"cruelty"},
+{b:"COMFORT",s:"The sofa is very ______.",h:"ADJECTIVE — giving physical ease",a:["comfortable"],f:"adjective",fm:"comfort"},
+{b:"COMFORT",s:"She sat ______ in the armchair.",h:"ADVERB — in a comfortable way",a:["comfortably"],f:"adverb",fm:"comfort"},
+{b:"COMPARISON",s:"Let's ______ the two options.",h:"VERB — to examine similarities and differences",a:["compare"],f:"verb",fm:"comparison"},
+{b:"COMPARISON",s:"In ______ with last year, sales are up.",h:"NOUN — the act of comparing",a:["comparison"],f:"noun",fm:"comparison"},
+{b:"COMPETITION",s:"There is fierce ______ between the two teams.",h:"NOUN — the activity of trying to win",a:["competition"],f:"noun",fm:"competition"},
+{b:"COMPETITION",s:"He is a very ______ person.",h:"ADJECTIVE — wanting to win",a:["competitive"],f:"adjective",fm:"competition"},
+{b:"COMPETITION",s:"She will ______ in the tournament.",h:"VERB — to take part in a contest",a:["compete"],f:"verb",fm:"competition"},
+{b:"CONVENIENCE",s:"The location is very ______.",h:"ADJECTIVE — fitting in well with one's needs",a:["convenient"],f:"adjective",fm:"convenience"},
+{b:"CONVENIENCE",s:"She ______ scheduled the meeting.",h:"ADVERB — in a convenient way",a:["conveniently"],f:"adverb",fm:"convenience"},
+{b:"EQUALITY",s:"All people should be treated ______.",h:"ADVERB — in an equal way",a:["equally"],f:"adverb",fm:"equality"},
+{b:"EXCITEMENT",s:"The news was very ______.",h:"ADJECTIVE — causing excitement",a:["exciting"],f:"adjective",fm:"excitement"},
+{b:"EXCITEMENT",s:"The concert will ______ the audience.",h:"VERB — to make excited",a:["excite"],f:"verb",fm:"excitement"},
+{b:"EXCITEMENT",s:"The children were ______ about the trip.",h:"ADJECTIVE — feeling excited",a:["excited"],f:"adjective",fm:"excitement"},
+{b:"EXPECTATION",s:"The results were ______.",h:"ADJECTIVE — not expected",a:["unexpected"],f:"adjective",fm:"expectation"},
+{b:"EXPECTATION",s:"I ______ him to arrive at noon.",h:"VERB — to think something will happen",a:["expect"],f:"verb",fm:"expectation"},
+{b:"EXPENSE",s:"The hotel was very ______.",h:"ADJECTIVE — costing a lot of money",a:["expensive"],f:"adjective",fm:"expense"},
+{b:"EXPLANATION",s:"The instructions needed further ______.",h:"NOUN — a statement making something clear",a:["explanation"],f:"noun",fm:"explanation"},
+{b:"EXPLANATION",s:"Can you ______ what happened?",h:"VERB — to make clear",a:["explain"],f:"verb",fm:"explanation"},
+{b:"FAILURE",s:"The project was a complete ______.",h:"NOUN — lack of success",a:["failure"],f:"noun",fm:"failure"},
+{b:"FAILURE",s:"He ______ to pass the exam.",h:"VERB — to not succeed",a:["failed"],f:"verb",fm:"failure"},
+{b:"FAME",s:"The actor became very ______.",h:"ADJECTIVE — known by many people",a:["famous"],f:"adjective",fm:"fame"},
+{b:"FAME",s:"The place is ______ for its beaches.",h:"ADJECTIVE — well-known",a:["famous"],f:"adjective",fm:"fame"},
+{b:"FASHION",s:"She is very ______ and follows the latest trends.",h:"ADJECTIVE — stylish",a:["fashionable"],f:"adjective",fm:"fashion"},
+{b:"FINANCE",s:"The company's ______ situation is stable.",h:"ADJECTIVE — relating to money",a:["financial"],f:"adjective",fm:"finance"},
+{b:"FINANCE",s:"She studied ______ at university.",h:"NOUN — the management of money",a:["finance"],f:"noun",fm:"finance"},
+{b:"FORGETFULNESS",s:"She is very ______ and always loses her keys.",h:"ADJECTIVE — tending to forget",a:["forgetful"],f:"adjective",fm:"forgetfulness"},
+{b:"FORGETFULNESS",s:"Don't ______ to lock the door.",h:"VERB — to not remember",a:["forget"],f:"verb",fm:"forgetfulness"},
+{b:"FORTUNE",s:"She was ______ to survive the accident.",h:"ADJECTIVE — having good luck",a:["fortunate"],f:"adjective",fm:"fortune"},
+{b:"FORTUNE",s:"She inherited a large ______.",h:"NOUN — a large amount of money",a:["fortune"],f:"noun",fm:"fortune"},
+{b:"FREEZER",s:"You can ______ the leftovers for later.",h:"VERB — to turn into ice",a:["freeze"],f:"verb",fm:"freezer"},
+{b:"GOVERNMENT",s:"The ______ announced new policies.",h:"NOUN — the group that governs a country",a:["government"],f:"noun",fm:"government"},
+{b:"GOVERNMENT",s:"The colony was ______ by Britain.",h:"VERB — to rule",a:["governed"],f:"verb",fm:"government"},
+{b:"GROWTH",s:"The economy is experiencing rapid ______.",h:"NOUN — the process of growing",a:["growth"],f:"noun",fm:"growth"},
+{b:"GROWTH",s:"The plant will ______ taller with more sunlight.",h:"VERB — to develop",a:["grow"],f:"verb",fm:"growth"},
+{b:"HAPPINESS",s:"She is a very ______ person.",h:"ADJECTIVE — feeling pleasure",a:["happy"],f:"adjective",fm:"happiness"},
+{b:"HAPPINESS",s:"Money doesn't buy ______.",h:"NOUN — the state of being happy",a:["happiness"],f:"noun",fm:"happiness"},
+{b:"HARM",s:"Smoking is ______ to your health.",h:"ADJECTIVE — causing damage",a:["harmful"],f:"adjective",fm:"harm"},
+{b:"HARM",s:"The storm didn't ______ the crops.",h:"VERB — to cause damage",a:["harm"],f:"verb",fm:"harm"},
+{b:"HEALTH",s:"She is in good ______.",h:"NOUN — the state of being well",a:["health"],f:"noun",fm:"health"},
+{b:"HEALTH",s:"Fresh air is ______.",h:"ADJECTIVE — good for health",a:["healthy"],f:"adjective",fm:"health"},
+{b:"HEIGHT",s:"The mountain is very ______.",h:"ADJECTIVE — having great vertical extent",a:["high"],f:"adjective",fm:"height"},
+{b:"HEIGHT",s:"The ______ of the building is 100 metres.",h:"NOUN — the measurement from bottom to top",a:["height"],f:"noun",fm:"height"},
+{b:"HELP",s:"The guide was very ______.",h:"ADJECTIVE — giving help",a:["helpful"],f:"adjective",fm:"help"},
+{b:"HELP",s:"The child was ______ without its mother.",h:"ADJECTIVE — without help",a:["helpless"],f:"adjective",fm:"help"},
+{b:"HELP",s:"Can you ______ me with this?",h:"VERB — to assist",a:["help"],f:"verb",fm:"help"},
+{b:"IMPORTANCE",s:"Education is very ______.",h:"ADJECTIVE — of great significance",a:["important"],f:"adjective",fm:"importance"},
+{b:"IMPORTANCE",s:"The decision is of great ______.",h:"NOUN — the quality of being important",a:["importance"],f:"noun",fm:"importance"},
+{b:"IMPRESSION",s:"The movie was very ______.",h:"ADJECTIVE — making a strong impression",a:["impressive"],f:"adjective",fm:"impression"},
+{b:"IMPRESSION",s:"He made a good ______ on the interviewer.",h:"NOUN — an effect or feeling",a:["impression"],f:"noun",fm:"impression"},
+{b:"IMPROVEMENT",s:"There has been a significant ______.",h:"NOUN — the act of making better",a:["improvement"],f:"noun",fm:"improvement"},
+{b:"IMPROVEMENT",s:"The company plans to ______ its services.",h:"VERB — to make better",a:["improve"],f:"verb",fm:"improvement"},
+{b:"INFORMATIVE",s:"The lecture was very ______.",h:"ADJECTIVE — giving useful information",a:["informative"],f:"adjective",fm:"informative"},
+{b:"INFORMATIVE",s:"The teacher will ______ the parents.",h:"VERB — to give information",a:["inform"],f:"verb",fm:"informative"},
+{b:"INTELLIGENCE",s:"She is a very ______ student.",h:"ADJECTIVE — having good mental ability",a:["intelligent"],f:"adjective",fm:"intelligence"},
+{b:"INTEREST",s:"The book was very ______.",h:"ADJECTIVE — arousing curiosity",a:["interesting"],f:"adjective",fm:"interest"},
+{b:"INTEREST",s:"The topic ______ many people.",h:"VERB — to attract attention",a:["interests"],f:"verb",fm:"interest"},
+{b:"INTEREST",s:"She has a keen ______ in photography.",h:"NOUN — curiosity or attention",a:["interest"],f:"noun",fm:"interest"},
+{b:"INTEREST",s:"He was ______ in the results.",h:"ADJECTIVE — showing curiosity",a:["interested"],f:"adjective",fm:"interest"}
+];
+
+const QUIZ_SIZE=25;
+let questionOrder=[];let currentQuestion=0;let correctAnswers=0;let wrongAnswers=0;
+let streak=0;let maxStreak=0;let answered=[];let userAnswers=[];let isCorrectArr=[];
+let stats=JSON.parse(localStorage.getItem('wfStats')||'{"sessions":0,"totalAnswered":0,"totalCorrect":0,"bestStreak":0,"sessionHistory":[]}');
+
+function init(){updateWelcomeStats();
+const inp=document.getElementById('wInput');
+inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();
+if(!answered[currentQuestion])checkAnswer();else nextQ()}});
+}
+
+function updateWelcomeStats(){
+document.getElementById('tsS').textContent=stats.sessions;
+document.getElementById('tsA').textContent=stats.totalAnswered;
+document.getElementById('tsK').textContent=stats.bestStreak;
+}
+
+function shuffleArray(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function startQuiz(){playSound('click');
+questionOrder=shuffleArray(Array.from({length:Q.length},(_,i)=>i)).slice(0,QUIZ_SIZE);
+currentQuestion=0;correctAnswers=0;wrongAnswers=0;streak=0;maxStreak=0;
+answered=new Array(QUIZ_SIZE).fill(false);userAnswers=new Array(QUIZ_SIZE).fill('');
+isCorrectArr=new Array(QUIZ_SIZE).fill(null);
+document.getElementById('welcomeScreen').classList.add('hidden');
+document.getElementById('quizArea').classList.remove('hidden');
+document.getElementById('quizArea').style.display='flex';loadQuestion();
+}
+
+function loadQuestion(){
+const qi=questionOrder[currentQuestion];const q=Q[qi];
+const card=document.getElementById('qCard');
+card.style.animation='none';card.offsetHeight;card.style.animation='slideIn 0.35s ease-out';
+document.getElementById('qNum').textContent=currentQuestion+1;
+document.getElementById('qFam').textContent=q.fm;
+const fl=document.getElementById('qForm');fl.textContent=q.f.toUpperCase();
+fl.className='q-form';
+if(q.f==='noun')fl.classList.add('qf-noun');else if(q.f==='verb')fl.classList.add('qf-verb');
+else if(q.f==='adjective')fl.classList.add('qf-adj');else if(q.f==='adverb')fl.classList.add('qf-adv');
+const parts=q.s.split('______');
+document.getElementById('qSent').innerHTML=parts[0]+'<span class="blank" id="blank">__________</span>'+(parts[1]||'')+' <em style="color:var(--text-mid);font-size:0.85rem;opacity:0.6">('+q.b+')</em>';
+const prog=(currentQuestion/QUIZ_SIZE)*100;
+document.getElementById('progFill').style.width=prog+'%';
+document.getElementById('progText').textContent=`${currentQuestion+1} / ${QUIZ_SIZE}`;
+document.getElementById('progPct').textContent=Math.round(prog)+'%';
+document.getElementById('cCnt').textContent=correctAnswers;
+document.getElementById('wCnt').textContent=wrongAnswers;
+document.getElementById('sCnt').textContent=streak;
+const inp=document.getElementById('wInput');
+inp.value=userAnswers[currentQuestion]||'';inp.disabled=answered[currentQuestion];
+inp.className='w-input';document.getElementById('btnCheck').disabled=answered[currentQuestion];
+const fb=document.getElementById('feedback');fb.className='feedback';fb.style.display='none';
+if(answered[currentQuestion])showAnswered(currentQuestion);
+document.getElementById('btnPrev').disabled=currentQuestion===0;
+document.getElementById('btnNext').textContent=currentQuestion===QUIZ_SIZE-1?'🏁 Finish':'Next →';
+if(!answered[currentQuestion])setTimeout(()=>inp.focus(),100);
+}
+
+function showAnswered(idx){
+const qi=questionOrder[idx];const q=Q[qi];
+const inp=document.getElementById('wInput');const bl=document.getElementById('blank');
+const fb=document.getElementById('feedback');
+if(isCorrectArr[idx]){
+inp.classList.add('correct-in');bl.classList.add('correct');bl.textContent=userAnswers[idx];
+fb.className='feedback fb-ok show';fb.innerHTML='<span>✅ Correct!</span>';
+}else{
+inp.classList.add('wrong-in');bl.classList.add('wrong');bl.textContent=q.a[0];
+fb.className='feedback fb-no show';
+fb.innerHTML=`<span>❌ Wrong! Your answer: <strong>${userAnswers[idx]}</strong><br>Correct answer: <strong>${q.a[0]}</strong></span>`;
+}}
+
+function checkAnswer(){
+if(answered[currentQuestion])return;playSound('click');
+const inp=document.getElementById('wInput');const ua=inp.value.trim();
+if(!ua){inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),400);return}
+const qi=questionOrder[currentQuestion];const q=Q[qi];
+const correct=q.a.some(ans=>ua.toLowerCase()===ans.toLowerCase());
+answered[currentQuestion]=true;userAnswers[currentQuestion]=ua;isCorrectArr[currentQuestion]=correct;
+const bl=document.getElementById('blank');const fb=document.getElementById('feedback');
+if(correct){
+correctAnswers++;streak++;if(streak>maxStreak)maxStreak=streak;playSound('correct');
+inp.classList.add('correct-in');bl.classList.add('correct');bl.textContent=ua;
+fb.className='feedback fb-ok show';
+fb.innerHTML=`<span>✅ Correct! The answer is <strong>${q.a[0]}</strong></span>`;
+document.getElementById('qCard').classList.add('bounceCard');
+setTimeout(()=>document.getElementById('qCard').classList.remove('bounceCard'),350);
+if(streak>=3)showStreak(streak);
+if(streak===5)showMotiv('🔥','5 in a row!');
+if(streak===10)showMotiv('⚡','10 in a row!');
+if(streak===15)showMotiv('🏆','15 in a row!');
+}else{
+wrongAnswers++;streak=0;playSound('wrong');hideStreak();
+inp.classList.add('wrong-in');bl.classList.add('wrong');bl.textContent=q.a[0];
+fb.className='feedback fb-no show';
+fb.innerHTML=`<span>❌ Wrong! Your answer: <strong>${ua}</strong><br>Correct answer: <strong>${q.a[0]}</strong></span>`;
+document.getElementById('qCard').classList.add('shake');
+setTimeout(()=>document.getElementById('qCard').classList.remove('shake'),400);
+}
+inp.disabled=true;document.getElementById('btnCheck').disabled=true;
+document.getElementById('cCnt').textContent=correctAnswers;
+document.getElementById('wCnt').textContent=wrongAnswers;
+document.getElementById('sCnt').textContent=streak;updateMascot(correct);
+}
+
+function updateMascot(correct){
+const mt=document.getElementById('mascotTxt');
+if(correct){const ms=['<strong>Nice!</strong> Keep going! 🌟','<strong>Great!</strong> You\'re on fire! 💪','<strong>Correct!</strong> Well done! ⭐','<strong>Excellent!</strong> Another one! 🎉'];
+mt.innerHTML=ms[Math.floor(Math.random()*ms.length)];
+}else{const ms=['<strong>No worries!</strong> Remember the answer. 💪','<strong>Not quite!</strong> Learn from it. 📚','<strong>Keep going!</strong> Every mistake helps! 🌟'];
+mt.innerHTML=ms[Math.floor(Math.random()*ms.length)];
+}}
+
+function nextQ(){playSound('click');if(currentQuestion<QUIZ_SIZE-1){currentQuestion++;loadQuestion()}else showResults()}
+function prevQ(){playSound('click');if(currentQuestion>0){currentQuestion--;loadQuestion()}}
+
+function showResults(){
+const pct=Math.round((correctAnswers/QUIZ_SIZE)*100);
+const sd={date:new Date().toLocaleDateString(),score:pct,correct:correctAnswers,wrong:wrongAnswers,streak:maxStreak};
+stats.sessions++;stats.totalAnswered+=QUIZ_SIZE;stats.totalCorrect+=correctAnswers;
+if(maxStreak>stats.bestStreak)stats.bestStreak=maxStreak;
+stats.sessionHistory.unshift(sd);if(stats.sessionHistory.length>20)stats.sessionHistory.pop();
+localStorage.setItem('wfStats',JSON.stringify(stats));updateWelcomeStats();
+document.getElementById('quizArea').classList.add('hidden');
+document.getElementById('resultsScreen').classList.remove('hidden');
+document.getElementById('resScore').textContent=pct+'%';
+document.getElementById('fCorr').textContent=correctAnswers;
+document.getElementById('fWrong').textContent=wrongAnswers;
+let gc,lbl,tit;
+if(pct>=90){gc='g-ex';lbl='🏆 Outstanding!';tit='Amazing!'}
+else if(pct>=70){gc='g-gd';lbl='⭐ Great job!';tit='Great work!'}
+else if(pct>=50){gc='g-av';lbl='💪 Good effort!';tit='Good effort!'}
+else{gc='g-po';lbl='📖 Keep practicing!';tit='Keep going!'}
+document.getElementById('resLbl').textContent=lbl;document.getElementById('resTitle').textContent=tit;
+const gf=document.getElementById('gradeFill');gf.className='grade-fill '+gc;
+setTimeout(()=>{gf.style.width=pct+'%'},300);
+const ach=document.getElementById('achArea');let ah='';
+if(pct>=90)ah+='<span style="margin:4px">🏆 Perfect</span>';
+if(pct>=70)ah+='<span style="margin:4px">⭐ 70%+</span>';
+if(maxStreak>=5)ah+='<span style="margin:4px">🔥 5+ Streak</span>';
+if(maxStreak>=10)ah+='<span style="margin:4px">⚡ 10+ Streak</span>';
+if(stats.sessions>=5)ah+='<span style="margin:4px">📚 5 Sessions</span>';
+if(stats.totalAnswered>=100)ah+='<span style="margin:4px">💯 100+</span>';
+ach.innerHTML=ah;
+const rs=document.getElementById('revSec');let rh='<h3>📋 Review:</h3>';
+for(let i=0;i<QUIZ_SIZE;i++){const qi=questionOrder[i];const q=Q[qi];const c=isCorrectArr[i];
+const cls=c?'ri-ok':'ri-no';const icon=c?'✅':'❌';
+let h=`<div class="ri ${cls}">${icon} <strong>Q${i+1}</strong> (${q.f}): `;
+h+=q.s.replace('______',`<strong>${q.a[0]}</strong>`);h+=` <em>(${q.b})</em>`;
+if(!c&&userAnswers[i])h+=`<br>You: <span class="wa">${userAnswers[i]}</span> → Correct: <span class="ca">${q.a[0]}</span>`;
+h+='</div>';rh+=h}
+rh+=`<div style="text-align:center;margin-top:10px;font-weight:700;color:var(--text-mid);opacity:0.6;font-size:0.82rem;">Streak: 🔥 ${maxStreak} | Sessions: ${stats.sessions} | Total: ${stats.totalAnswered}</div>`;
+rs.innerHTML=rh;if(pct>=70)launchConfetti();
+}
+
+function restartQuiz(){playSound('click');document.getElementById('resultsScreen').classList.add('hidden');
+document.getElementById('welcomeScreen').classList.remove('hidden');
+document.getElementById('gradeFill').style.width='0%';hideStreak()}
+function goHome(){playSound('click');document.getElementById('quizArea').classList.add('hidden');
+document.getElementById('resultsScreen').classList.add('hidden');
+document.getElementById('welcomeScreen').classList.remove('hidden');
+document.getElementById('gradeFill').style.width='0%';hideStreak()}
+
+function resetStats(){
+if(confirm('⚠️ Are you sure you want to reset all statistics? This cannot be undone.')){
+stats={sessions:0,totalAnswered:0,totalCorrect:0,bestStreak:0,sessionHistory:[]};
+localStorage.setItem('wfStats',JSON.stringify(stats));
+updateWelcomeStats();closeStats();
+setTimeout(()=>showStats(),100);
+}}
+
+function showStats(){
+document.getElementById('sSess').textContent=stats.sessions;
+document.getElementById('sAns').textContent=stats.totalAnswered;
+document.getElementById('sCor').textContent=stats.totalCorrect;
+document.getElementById('sWro').textContent=stats.totalAnswered-stats.totalCorrect;
+const acc=stats.totalAnswered>0?Math.round((stats.totalCorrect/stats.totalAnswered)*100):0;
+document.getElementById('sAcc').textContent=acc+'%';
+document.getElementById('sStr').textContent=stats.bestStreak;
+const avg=stats.sessionHistory.length>0?Math.round(stats.sessionHistory.reduce((a,s)=>a+s.score,0)/stats.sessionHistory.length):0;
+document.getElementById('sAvg').textContent=avg+'%';
+const allW=new Set();Q.forEach(q=>q.a.forEach(a=>allW.add(a.toLowerCase())));
+document.getElementById('sWrd').textContent=allW.size;
+const sl=document.getElementById('sesList');
+if(stats.sessionHistory.length>0){let html='<h3>Recent Sessions</h3>';
+stats.sessionHistory.forEach(s=>{const color=s.score>=70?'var(--green)':s.score>=50?'var(--amber)':'var(--red)';
+html+=`<div class="ses-item"><span>${s.date}</span><span class="sp" style="color:${color}">${s.score}%</span><span style="color:var(--text-mid);opacity:0.5;font-size:0.72rem">${s.correct}/${QUIZ_SIZE}</span></div>`});
+sl.innerHTML=html}else{sl.innerHTML='<p style="color:var(--text-mid);opacity:0.5;font-size:0.9rem;text-align:center;padding:20px">No sessions yet. Start training! 🚀</p>'}
+document.getElementById('statsModal').classList.remove('hidden')}
+
+function closeStats(){playSound('click');document.getElementById('statsModal').classList.add('hidden')}
+
+function showStreak(count){const b=document.getElementById('streakBadge');b.textContent='🔥 '+count;b.classList.add('show')}
+function hideStreak(){document.getElementById('streakBadge').classList.remove('show')}
+
+function showMotiv(emoji,msg){playSound('ach');
+const d=document.createElement('div');d.className='motiv';
+d.innerHTML=`<div class="emoji">${emoji}</div><div class="msg">${msg}</div>`;
+document.body.appendChild(d);setTimeout(()=>{d.style.opacity='0';d.style.transition='opacity 0.4s';setTimeout(()=>d.remove(),400)},1800)}
+
+function launchConfetti(){const c=document.getElementById('confettiC');
+const colors=['#8B5CF6','#EC4899','#F59E0B','#10B981','#3B82F6','#EF4444','#06B6D4','#F97316'];
+for(let i=0;i<60;i++){setTimeout(()=>{const p=document.createElement('div');p.className='confetti-p';
+p.style.left=Math.random()*100+'%';p.style.backgroundColor=colors[Math.floor(Math.random()*colors.length)];
+p.style.width=(5+Math.random()*7)+'px';p.style.height=(5+Math.random()*7)+'px';
+p.style.borderRadius=Math.random()>0.5?'50%':'2px';p.style.animationDuration=(1.5+Math.random()*2.5)+'s';
+c.appendChild(p);setTimeout(()=>p.remove(),4500)},i*25)}}
+
+window.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
+
